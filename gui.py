@@ -10,7 +10,9 @@ from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg,
 NavigationToolbar2Tk)
 from simulator import Simulator
 from datetime import date
+from datetime import datetime
 
+'''
 MAJOR_EVENTS = {
     "Moroccan Drought 2007": (date(2007, 1, 1), date(2007, 6, 30)),
     "Global Financial Crisis": (date(2008, 9, 15), date(2009, 3, 31)),
@@ -18,6 +20,16 @@ MAJOR_EVENTS = {
     "Eurozone Crisis": (date(2011, 7, 1), date(2012, 12, 31)),
     "COVID Crash": (date(2020, 2, 19), date(2020, 4, 7)),
     "MAD Float": (date(2022, 7, 1), date(2023, 1, 31)),
+}
+'''
+
+MAJOR_EVENTS = {
+    "Moroccan Drought 2007": ("2007-01-01", "2007-06-30"),
+    "Global Financial Crisis": ("2008-09-15", "2009-03-31"),
+    "Arab Spring": ("2011-01-01", "2011-12-31"),
+    "Eurozone Crisis": ("2011-07-01", "2012-12-31"),
+    "COVID Crash": ("2020-02-19", "2020-04-07"),
+    "MAD Float": ("2022-07-01", "2023-01-31"),
 }
 
 class Gui:
@@ -66,8 +78,8 @@ class Gui:
     def on_event_picked(self, event):
         e = self.event_picker.get()
         start_date, end_date = MAJOR_EVENTS[e] 
-        self.start_date.set_date(start_date)
-        self.end_date.set_date(end_date)
+        self.start_date.set_date(datetime.fromisoformat(start_date))
+        self.end_date.set_date(datetime.fromisoformat(end_date))
 
     def make_date_picker(self, name, start_x, start_y, variable):
         date_label = ttk.Label(self.window, text=name)
@@ -97,7 +109,6 @@ class Gui:
         toolbar.update()
 
         if x is not None and y is not None:
-            x = pd.to_datetime(x)
             plot1 = fig.add_subplot(111)
             plot1.plot(x, y)
 
@@ -138,11 +149,16 @@ class Gui:
 
     def convert_tk_date(self, date):
         date = date.split('/')
-        return f'20{int(date[2]):02d}-{int(date[0]):02d}-{int(date[1]):02d}'
+        month, day, year = int(date[0]), int(date[1]), int(date[2])
+        year += 2000
+        return f'{year}-{month:02d}-{day:02d}'
 
     def validate_dates(self, start, end):
-        start = start.split('-')  
-        end = end.split('-')
-        start_date = date(int(start[0]), int(start[1]), int(start[2]))
-        end_date = date(int(end[0]), int(end[1]), int(end[2]))
-        return end_date > start_date and start_date >= date(2002, 3, 2) and end_date <= date(2025, 10, 31)
+        try:
+            start = datetime.fromisoformat(start) 
+            end = datetime.fromisoformat(end) 
+            min_date = datetime(2002, 1, 4)
+            max_date = datetime(2025, 10, 31)
+            return min_date <= start < end <= max_date
+        except ValueError:
+            return False

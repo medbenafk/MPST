@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+from datetime import datetime
 
 def convert_date(x):
     months = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6, "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
@@ -7,7 +8,7 @@ def convert_date(x):
     month = months[components[0]]
     day = int(components[1][:-1])
     year = int(components[2])
-    return f"{year}-{month:02d}-{day:02d}"
+    return datetime(year, month, day).date()
 
 
 class DataLoader:
@@ -39,7 +40,7 @@ class DataLoader:
         usd_mad = pd.read_csv("USD_to_MAD.txt", sep="\t", index_col=0)
         usd_mad = usd_mad.iloc[::-1]
         usd_mad = usd_mad["Price"]
-        usd_mad.index = usd_mad.index.map(lambda x: convert_date(x))
+        usd_mad.index = pd.to_datetime(usd_mad.index.map(lambda x: convert_date(x)))
         usd_mad = usd_mad["2002-01-04":]  
         return usd_mad
 
@@ -48,7 +49,7 @@ class DataLoader:
         masi = masi.iloc[::-1]
         masi = masi["Price"]
         masi = masi.map(lambda x: float(x.replace(',', '')))
-        masi.index = masi.index.map(lambda x: convert_date(x))
+        masi.index = pd.to_datetime(masi.index.map(lambda x: convert_date(x)))
         masi = masi["2002-01-04":]
         return masi
 
@@ -57,7 +58,7 @@ class DataLoader:
         gold = gold.iloc[::-1]
         gold = gold["Price"]
         gold = gold.map(lambda x: float(x.replace(',', '')))
-        gold.index = gold.index.map(lambda x: convert_date(x))
+        gold.index = pd.to_datetime(gold.index.map(lambda x: convert_date(x)))
         gold = gold["2002-01-04":]
         return gold * self.usd_mad
 
@@ -66,7 +67,7 @@ class DataLoader:
         msci = msci.iloc[::-1]
         msci = msci["Adj Close"]
         msci = msci.map(lambda x: float(x.replace(',', '')))
-        msci.index = msci.index.map(lambda x: convert_date(x))
+        msci.index = pd.to_datetime(msci.index.map(lambda x: convert_date(x)))
         msci = msci["2002-01-04":]  
         return msci * self.usd_mad
 
