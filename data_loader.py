@@ -37,7 +37,7 @@ class DataLoader:
         return self.gold / self.gold.iat[0]
     
     def load_usd_mad_data(self):
-        usd_mad = pd.read_csv("USD_to_MAD.txt", sep="\t", index_col=0)
+        usd_mad = pd.read_csv("data/USD_to_MAD.txt", sep="\t", index_col=0)
         usd_mad = usd_mad.iloc[::-1]
         usd_mad = usd_mad["Price"]
         usd_mad.index = pd.to_datetime(usd_mad.index.map(lambda x: convert_date(x)))
@@ -45,7 +45,7 @@ class DataLoader:
         return usd_mad
 
     def load_masi_data(self):
-        masi = pd.read_csv("masi_data.txt", sep="\t", index_col=0)
+        masi = pd.read_csv("data/masi_data.txt", sep="\t", index_col=0)
         masi = masi.iloc[::-1]
         masi = masi["Price"]
         masi = masi.map(lambda x: float(x.replace(',', '')))
@@ -54,7 +54,7 @@ class DataLoader:
         return masi
 
     def load_gold_data(self):
-        gold = pd.read_csv("gold_data.txt", sep="\t", index_col=0)
+        gold = pd.read_csv("data/gold_data.txt", sep="\t", index_col=0)
         gold = gold.iloc[::-1]
         gold = gold["Price"]
         gold = gold.map(lambda x: float(x.replace(',', '')))
@@ -63,7 +63,7 @@ class DataLoader:
         return gold * self.usd_mad
 
     def load_msci_data(self):
-        msci = pd.read_csv("clean_world_data.txt", sep="\t", index_col=0)
+        msci = pd.read_csv("data/clean_world_data.txt", sep="\t", index_col=0)
         msci = msci.iloc[::-1]
         msci = msci["Adj Close"]
         msci = msci.map(lambda x: float(x.replace(',', '')))

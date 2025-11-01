@@ -5,3 +5,4 @@ lib64
 share
 world_data.html
 parse_world_data.py
+__pycache__
