@@ -10,6 +10,12 @@ NavigationToolbar2Tk)
 from simulator import Simulator
 from datetime import date
 
+MAJOR_EVENTS = {
+    "Global financial crisis": (date(2008, 9, 1), date(2009, 3, 31)),
+    "COVID": (date(2020, 2, 19), date(2020, 3, 23)),
+    "MAD Float": (date(2022, 8, 1), date(2022, 9, 30))
+}
+
 class Gui:
     def __init__(self):
         self.simulator = Simulator()
@@ -32,9 +38,19 @@ class Gui:
         self.make_weight_slider("Bonds", 0.0, 0.4, self.bond_weight)
 
         self.start_date = DateEntry(self.window)
-        self.make_date_picker("Start date", 0.0, 0.5, self.start_date)
+        self.make_date_picker("Start date", 0.0, 0.6, self.start_date)
         self.end_date = DateEntry(self.window)
-        self.make_date_picker("End date", 0.0, 0.6, self.end_date)
+        self.make_date_picker("End date", 0.0, 0.7, self.end_date)
+
+
+        event_label = ttk.Label(self.window, text="Event picker")
+        self.event_picker = ttk.Combobox(self.window,
+                                    values=list(MAJOR_EVENTS.keys()))
+
+        self.event_picker.bind("<<ComboboxSelected>>", self.on_event_picked)
+
+        event_label.place(relx=0.0, rely=0.50)
+        self.event_picker.place(relx=0.0, rely=0.54)
 
         simulate_button = ttk.Button(self.window,
                                      text="Simulate",
@@ -42,6 +58,12 @@ class Gui:
         simulate_button.place(relx=0.01, rely = 0.9)
 
         self.plot()
+
+    def on_event_picked(self, event):
+        e = self.event_picker.get()
+        start_date, end_date = MAJOR_EVENTS[e] 
+        self.start_date.set_date(start_date)
+        self.end_date.set_date(end_date)
 
     def make_date_picker(self, name, start_x, start_y, variable):
         date_label = ttk.Label(self.window, text=name)
@@ -59,7 +81,7 @@ class Gui:
         entry.place(relx=start_x+0.0, rely=start_y+0.05, width=35)
         slider.place(relx=start_x+0.05, rely=start_y+0.05, height=18)
 
-    def plot(self, x=None, y=None):
+    def plot(self, x=None, y=None, total_return=0, max_dd=0):
         fig = Figure(figsize = (5, 5), dpi = 100)
         canvas = FigureCanvasTkAgg(fig, master = self.window)
         canvas.draw()
@@ -74,14 +96,23 @@ class Gui:
             x = pd.to_datetime(x)
             plot1 = fig.add_subplot(111)
             plot1.plot(x, y)
+
             locator = mdates.AutoDateLocator(minticks=3, maxticks=7)
             formatter = mdates.ConciseDateFormatter(locator)
             plot1.xaxis.set_major_locator(locator)
             plot1.xaxis.set_major_formatter(formatter)
 
+            fig.supxlabel("time")
+            fig.supylabel("performance")
+            fig.suptitle("protfolio performance over time")
+            fig.text(0.6, 0.9, f"total return: {total_return:0.3f}",
+            color='green')
+            fig.text(0.15, 0.9, f"max dropdown: {max_dd:0.3f}", color='blue')
+
     def simulate(self):
         start_date = self.convert_tk_date(self.start_date.get())
         end_date = self.convert_tk_date(self.end_date.get())
+        print(start_date, end_date)
         if not self.validate_dates(start_date, end_date):
            msg = messagebox.Message(self.window, message="Dates don't make sens")
            msg.show()
@@ -99,14 +130,14 @@ class Gui:
                                       bond_w=self.bond_weight.get(),
                                       )
         portfolio, total_return, max_dd = self.simulator.run_scenario(start_date, end_date)
-        self.plot(portfolio.index, portfolio.values)
+        self.plot(portfolio.index, portfolio.values, total_return, max_dd)
 
     def run(self):
         self.window.mainloop()
 
     def convert_tk_date(self, date):
         date = date.split('/')
-        return f'20{int(date[2])}-{int(date[0]):02d}-{int(date[1]):02d}'
+        return f'20{int(date[2]):02d}-{int(date[0]):02d}-{int(date[1]):02d}'
 
     def validate_dates(self, start, end):
         start = start.split('-')  
