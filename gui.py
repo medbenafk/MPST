@@ -5,6 +5,7 @@ from tkinter import messagebox
 from tkcalendar import DateEntry
 from matplotlib.figure import Figure
 import matplotlib.dates as mdates
+import numpy as np
 from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg,
 NavigationToolbar2Tk)
 from simulator import Simulator
@@ -117,15 +118,12 @@ class Gui:
         end_date = self.convert_tk_date(self.end_date.get())
         print(start_date, end_date)
         if not self.validate_dates(start_date, end_date):
-           msg = messagebox.Message(self.window, message="Dates don't make sens")
-           msg.show()
+           messagebox.showerror("Invalid dates", "Dates are either out of range or don't make sens.")
            return
-        if sum((self.masi_weight.get(),
-            self.gold_weight.get(), 
-            self.msci_weight.get(), 
-            self.bond_weight.get())) != 1:
-               msg = messagebox.Message(self.window, message="Weights don't make sens")
-               msg.show()
+        ws = (self.masi_weight.get(), self.gold_weight.get(), 
+            self.msci_weight.get(),  self.bond_weight.get())
+        if not np.isclose(sum(ws), 1):
+               messagebox.showerror(self.window, message="Weights must add up to 1")
                return
         self.simulator.update_weights(gold_w=self.gold_weight.get(), 
                                       masi_w=self.masi_weight.get(),
