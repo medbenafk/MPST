@@ -7,7 +7,7 @@ def convert_date(x):
     month = months[components[0]]
     day = int(components[1][:-1])
     year = int(components[2])
-    return f"{year}-{month:02}-{day:02d}"
+    return f"{year}-{month:02d}-{day:02d}"
 
 
 class DataLoader:

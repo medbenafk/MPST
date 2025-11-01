@@ -2,11 +2,13 @@ import tkinter as tk
 import pandas as pd
 from tkinter import ttk
 from tkinter import messagebox
+from tkcalendar import DateEntry
 from matplotlib.figure import Figure
 import matplotlib.dates as mdates
 from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg,
 NavigationToolbar2Tk)
 from simulator import Simulator
+from datetime import date
 
 class Gui:
     def __init__(self):
@@ -29,12 +31,22 @@ class Gui:
         self.bond_weight = tk.DoubleVar(value = 0.3)
         self.make_weight_slider("Bonds", 0.0, 0.4, self.bond_weight)
 
+        self.start_date = DateEntry(self.window)
+        self.make_date_picker("Start date", 0.0, 0.5, self.start_date)
+        self.end_date = DateEntry(self.window)
+        self.make_date_picker("End date", 0.0, 0.6, self.end_date)
+
         simulate_button = ttk.Button(self.window,
                                      text="Simulate",
                                      command = self.simulate)
         simulate_button.place(relx=0.01, rely = 0.9)
 
         self.plot()
+
+    def make_date_picker(self, name, start_x, start_y, variable):
+        date_label = ttk.Label(self.window, text=name)
+        date_label.place(relx = start_x+0.0, rely = start_y)
+        variable.place(relx=start_x+0.0, rely=start_y+0.03)
 
     def make_weight_slider(self, asset, start_x, start_y, variable):
         label = ttk.Label(self.window, text=asset + " weight")
@@ -68,6 +80,12 @@ class Gui:
             plot1.xaxis.set_major_formatter(formatter)
 
     def simulate(self):
+        start_date = self.convert_tk_date(self.start_date.get())
+        end_date = self.convert_tk_date(self.end_date.get())
+        if not self.validate_dates(start_date, end_date):
+           msg = messagebox.Message(self.window, message="Dates don't make sens")
+           msg.show()
+           return
         if sum((self.masi_weight.get(),
             self.gold_weight.get(), 
             self.msci_weight.get(), 
@@ -80,9 +98,19 @@ class Gui:
                                       msci_w=self.msci_weight.get(),
                                       bond_w=self.bond_weight.get(),
                                       )
-        portfolio, total_return, max_dd = self.simulator.run_scenario("2007-01-01", "2009-01-01")
+        portfolio, total_return, max_dd = self.simulator.run_scenario(start_date, end_date)
         self.plot(portfolio.index, portfolio.values)
 
     def run(self):
         self.window.mainloop()
 
+    def convert_tk_date(self, date):
+        date = date.split('/')
+        return f'20{int(date[2])}-{int(date[0]):02d}-{int(date[1]):02d}'
+
+    def validate_dates(self, start, end):
+        start = start.split('-')  
+        end = end.split('-')
+        start_date = date(int(start[0]), int(start[1]), int(start[2]))
+        end_date = date(int(end[0]), int(end[1]), int(end[2]))
+        return end_date > start_date and start_date >= date(2002, 3, 2) and end_date <= date(2025, 10, 31)
