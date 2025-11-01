@@ -11,9 +11,12 @@ from simulator import Simulator
 from datetime import date
 
 MAJOR_EVENTS = {
-    "Global financial crisis": (date(2008, 9, 1), date(2009, 3, 31)),
-    "COVID": (date(2020, 2, 19), date(2020, 3, 23)),
-    "MAD Float": (date(2022, 8, 1), date(2022, 9, 30))
+    "Moroccan Drought 2007": (date(2007, 1, 1), date(2007, 6, 30)),
+    "Global Financial Crisis": (date(2008, 9, 15), date(2009, 3, 31)),
+    "Arab Spring": (date(2011, 1, 1), date(2011, 12, 31)),
+    "Eurozone Crisis": (date(2011, 7, 1), date(2012, 12, 31)),
+    "COVID Crash": (date(2020, 2, 19), date(2020, 4, 7)),
+    "MAD Float": (date(2022, 7, 1), date(2023, 1, 31)),
 }
 
 class Gui:
