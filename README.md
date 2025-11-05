@@ -1,5 +1,8 @@
 # Moroccan Portfolio Stress Tester (Learning Project)
 
+![Alt text](./screenshots/screenshot1.png "Screenshot 1 of the Moroccan Portfolio Stress Tester in action")
+![Alt text](./screenshots/screenshot2.png "Another screenshot the Moroccan Portfolio Stress Tester in action")
+
 A small educational tool I built to deepen my understanding of:  
 
 + Portfolio construction and risk analysis  
